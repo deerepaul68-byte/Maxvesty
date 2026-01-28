@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinDash - User Portal</title>
+    <!-- Using Google Fonts for modern typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Using Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            /* Color Palette based on user request */
+            --primary-green: #00b894;
+            --dark-green: #008f72;
+            --accent-pink: #fd79a8;
+            --dark-pink: #e84393;
+            --trust-blue: #0984e3;
+            --dark-blue: #006eb3;
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-main: #2d3436;
+            --text-light: #636e72;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            --radius: 12px;
+            --telegram-color: #0088cc;
+            --whatsapp-color: #25D366;
+            --withdraw-color: #e17055;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- Utility Classes --- */
+        .hidden { display: none !important; }
+        .text-green { color: var(--primary-green); }
+        .text-pink { color: var(--accent-pink); }
+        .text-blue { color: var(--trust-blue); }
+        
+        /* --- Toast Notification --- */
+        #toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        .toast {
+            background: var(--card-bg);
+            border-left: 5px solid var(--primary-green);
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.3s ease-out;
+            min-width: 250px;
+        }
+        .toast.error { border-left-color: var(--accent-pink); }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* --- Authentication Screens --- */
+        .auth-wrapper {
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+        }
+
+        .auth-card {
+            background: var(--card-bg);
+            padding: 40px 30px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .logo-area {
+            margin-bottom: 25px;
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--primary-green), var(--trust-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e1e1;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--trust-blue);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:hover { opacity: 0.9; transform: translateY(-2px); }
+        .btn:active { transform: translateY(0); }
+
+        .btn-primary {
+            background: linear-gradient(to right, var(--trust-blue), var(--primary-green));
+            color: white;
+        }
+
+        .btn-link {
+            background: none;
+            color: var(--trust-blue);
+            text-decoration: underline;
+            padding: 5px;
+            font-size: 0.9rem;
+            width: auto;
+            margin-top: 10px;
+        }
+
+        .switch-auth {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        .switch-auth span {
+            color: var(--trust-blue);
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* --- Dashboard --- */
+        .dashboard-container {
+            width: 100%;
+            max-width: 480px; /* Mobile app feel */
+            height: 100vh;
+            background: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .dash-header {
+            background: var(--card-bg);
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            z-index: 10;
+        }
+
+        .user-info h3 { font-size: 1.1rem; }
+        .user-info p { font-size: 0.8rem; color: var(--text-light); }
+
+        .logout-btn {
+            background: #ff7675;
+            color: white;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Balance Card */
+        .balance-card {
+            margin: 20px;
+            background: linear-gradient(135deg, var(--primary-green), var(--dark-green));
+            color: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0, 184, 148, 0.3);
+            text-align: center;
+        }
+
+        .balance-label { font-size: 0.9rem; opacity: 0.9; }
+        .balance-amount { font-size: 2.2rem; font-weight: 700; margin: 10px 0; }
+
+        /* Side-by-Side Sub-buttons */
+        .balance-sub-buttons {
+            display: flex;
+            gap: 15px;
+            padding: 0 20px;
+            margin-bottom: 20px;
+        }
+
+        .sub-btn {
+            flex: 1;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            background: var(--card-bg);
+            color: var(--text-main);
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: all 0.2s;
+        }
+
+        .sub-btn:active { transform: scale(0.96); }
+
+        .sub-btn-recharge {
+            color: var(--primary-green);
+            background: #e6fffa;
+            border: 1px solid rgba(0, 184, 148, 0.2);
+        }
+
+        .sub-btn-withdraw {
+            color: var(--withdraw-color);
+            background: #fff5f2;
+            border: 1px solid rgba(225, 112, 85, 0.2);
+        }
+
+        .sub-btn i { font-size: 1.1rem; }
+
+        /* Action Grid */
+        .menu-grid {
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            overflow-y: auto;
+            padding-bottom: 80px; /* Space for bottom nav */
+        }
+
+        .menu-item {
+            background: var(--card-bg);
+            padding: 20px 10px;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .menu-item:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+
+        .icon-box {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: white;
+        }
+
+        .menu-item span { font-size: 0.85rem; font-weight: 500; text-align: center; }
+
+        /* Specific Icon Colors */
+        .bg-balance { background-color: var(--primary-green); }
+        .bg-project { background-color: var(--trust-blue); }
+        .bg-community { background-color: #e17055; }
+        .bg-service { background-color: #6c5ce7; }
+        .bg-profile { background-color: #636e72; }
+        .bg-vip { background-color: var(--accent-pink); }
+        .bg-about { background-color: #00cec9; }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: var(--card-bg);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-light);
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+
+        .nav-item i { font-size: 1.2rem; margin-bottom: 4px; }
+        .nav-item.active { color: var(--primary-green); }
+
+        /* --- Modals --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: 0.3s;
+        }
+
+        .modal-overlay.open { opacity: 1; visibility: visible; }
+
+        .modal-content {
+            background: var(--card-bg);
+            width: 90%;
+            max-width: 400px;
+            padding: 25px;
+            border-radius: var(--radius);
+            position: relative;
+            transform: translateY(20px);
+            transition: 0.3s;
+            max-height: 85vh; /* Prevent modal from being taller than screen */
+            overflow-y: auto; /* Allow scrolling inside modal */
+        }
+
+        .modal-overlay.open .modal-content { transform: translateY(0); }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: var(--text-light);
+            z-index: 10;
+        }
+
+        .modal-body h2 { margin-bottom: 15px; color: var(--trust-blue); }
+        .modal-body p { color: var(--text-light); line-height: 1.6; margin-bottom: 20px; }
+
+        /* --- VIP Specific Styles --- */
+        .vip-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .vip-option {
+            border: 1px solid #eee;
+            border-radius: 10px;
+            padding: 15px;
+            background: #fdfdfd;
+            position: relative;
+            transition: 0.3s;
+        }
+
+        .vip-option:hover {
+            border-color: var(--accent-pink);
+            box-shadow: 0 4px 10px rgba(253, 121, 168, 0.1);
+        }
+
+        .vip-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            border-bottom: 1px dashed #ddd;
+            padding-bottom: 8px;
+        }
+
+        .vip-title {
+            font-weight: 700;
+            color: var(--accent-pink);
+            font-size: 1.1rem;
+        }
+
+        .vip-price {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .vip-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .vip-row {
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .vip-row span:last-child {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .vip-action-btn {
+            margin-top: 12px;
+            background-color: var(--accent-pink);
+            color: white;
+            padding: 8px;
+            border-radius: 6px;
+            text-align: center;
+            width: 100%;
+            border: none;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .vip-action-btn:hover { opacity: 0.9; }
+
+        /* Modal Specific Button Styles */
+        .modal-btn-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .btn-telegram {
+            background-color: var(--telegram-color);
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .btn-whatsapp {
+            background-color: var(--whatsapp-color);
+            color: white;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .status-active { background-color: rgba(0, 184, 148, 0.1); color: var(--primary-green); }
+
+    </style>
+</head>
+<body>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- ================= AUTHENTICATION SECTION ================= -->
+    <section id="auth-section" class="auth-wrapper">
+        
+        <!-- Login Form -->
+        <div id="login-card" class="auth-card">
+            <div class="logo-area">FinDash</div>
+            <h2 style="margin-bottom: 20px;">Welcome Back</h2>
+            <form id="login-form">
+                <!-- Updated to Phone for consistency with registration request -->
+                <div class="form-group">
+                    <label>Mobile Number</label>
+                    <input type="tel" id="login-phone" placeholder="+250..." required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="login-password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Login</button>
+            </form>
+            <button class="btn btn-link" onclick="showForgotPassword()">Forgot Password?</button>
+            <div class="switch-auth">
+                Don't have an account? <span onclick="toggleAuth('register')">Register</span>
+            </div>
+        </div>
+
+        <!-- Register Form -->
+        <div id="register-card" class="auth-card hidden">
+            <div class="logo-area">FinDash</div>
+            <h2 style="margin-bottom: 20px;">Create Account</h2>
+            <form id="register-form">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="reg-name" placeholder="John Doe" required>
+                </div>
+                <!-- UPDATED: Phone Number Field -->
+                <div class="form-group">
+                    <label>Mobile Number</label>
+                    <input type="tel" id="reg-phone" placeholder="+2507..." required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="reg-password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Register</button>
+            </form>
+            <div class="switch-auth">
+                Already have an account? <span onclick="toggleAuth('login')">Login</span>
+            </div>
+        </div>
+
+        <!-- Forgot Password Form -->
+        <div id="forgot-card" class="auth-card hidden">
+            <div class="logo-area">FinDash</div>
+            <h2 style="margin-bottom: 20px;">Reset Password</h2>
+            <p style="margin-bottom: 20px; color: var(--text-light);">Enter your mobile number to receive reset instructions.</p>
+            <form id="forgot-form">
+                <div class="form-group">
+                    <label>Mobile Number</label>
+                    <input type="tel" id="forgot-phone" placeholder="+250..." required>
+                </div>
+                <button type="submit" class="btn btn-primary">Send Reset Link</button>
+            </form>
+            <div class="switch-auth">
+                Remembered? <span onclick="toggleAuth('login')">Back to Login</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= DASHBOARD SECTION ================= -->
+    <section id="dashboard-section" class="dashboard-container hidden">
+        
+        <!-- Header -->
+        <header class="dash-header">
+            <div class="user-info">
+                <h3 id="display-name">Hello, User</h3>
+                <p>Welcome to your portal</p>
+            </div>
+            <button class="logout-btn" onclick="handleLogout()" title="Logout">
+                <i class="fas fa-sign-out-alt"></i>
+            </button>
+        </header>
+
+        <!-- Balance Card (Visual Display) -->
+        <div class="balance-card">
+            <div class="balance-label">Total Balance</div>
+            <div class="balance-amount">$1,250.00</div>
+            <div style="font-size: 0.8rem; opacity: 0.8;">VIP Level: Regular</div>
+        </div>
+
+        <!-- Balance Sub-buttons (Side-by-Side) -->
+        <div class="balance-sub-buttons">
+            <button class="sub-btn sub-btn-recharge" onclick="openModal('modal-recharge')">
+                <i class="fas fa-arrow-down"></i> Recharge
+            </button>
+            <button class="sub-btn sub-btn-withdraw" onclick="openModal('modal-withdraw')">
+                <i class="fas fa-arrow-up"></i> Withdraw
+            </button>
+        </div>
+
+        <!-- Main Menu Grid -->
+        <div class="menu-grid">
+            
+            <!-- Balance Button (Now opens details modal) -->
+            <div class="menu-item" onclick="openModal('modal-balance')">
+                <div class="icon-box bg-balance"><i class="fas fa-wallet"></i></div>
+                <span>Balance</span>
+            </div>
+
+            <!-- Project Button -->
+            <div class="menu-item" onclick="openModal('modal-project')">
+                <div class="icon-box bg-project"><i class="fas fa-project-diagram"></i></div>
+                <span>Project</span>
+            </div>
+
+            <!-- Community Button -->
+            <div class="menu-item" onclick="openModal('modal-community')">
+                <div class="icon-box bg-community"><i class="fas fa-users"></i></div>
+                <span>Community</span>
+            </div>
+
+            <!-- Existing Features -->
+            <div class="menu-item" onclick="openModal('modal-profile')">
+                <div class="icon-box bg-profile"><i class="fas fa-user-circle"></i></div>
+                <span>Profile</span>
+            </div>
+
+            <div class="menu-item" onclick="openModal('modal-vip')">
+                <div class="icon-box bg-vip"><i class="fas fa-crown"></i></div>
+                <span>VIP</span>
+            </div>
+
+            <div class="menu-item" onclick="openModal('modal-about')">
+                <div class="icon-box bg-about"><i class="fas fa-info-circle"></i></div>
+                <span>About Us</span>
+            </div>
+
+            <div class="menu-item" onclick="openModal('modal-service')">
+                <div class="icon-box bg-service"><i class="fas fa-headset"></i></div>
+                <span>Support</span>
+            </div>
+            
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <div class="nav-item active">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </div>
+            <div class="nav-item">
+                <i class="fas fa-chart-pie"></i>
+                <span>Tasks</span>
+            </div>
+            <div class="nav-item">
+                <i class="fas fa-user"></i>
+                <span>Profile</span>
+            </div>
+        </nav>
+
+    </section>
+
+    <!-- ================= MODALS ================= -->
+    
+    <!-- Balance Modal -->
+    <div id="modal-balance" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('modal-balance')">&times;</span>
+            <div class="modal-body">
+                <h2>Manage Balance</h2>
+                <p style="margin-bottom: 20px;">Select an action to manage your funds.</p>
+                
+                <div class="modal-btn-row">
+                    <button class="sub-btn sub-btn-recharge" style="flex:1;" onclick="closeModal('modal-balance'); openModal('modal-recharge');">
+                        <i class="fas fa-arrow-down"></i> Recharge
+                    </button>
+                    <button class="sub-btn sub-btn-withdraw" style="flex:1;" onclick="closeModal('modal-balance'); openModal('modal-withdraw');">
+                        <i class="fas fa-arrow-up"></i> Withdraw
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Project Modal -->
+    <div id="modal-project" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('modal-project')">&times;</span>
+            <div class="modal-body">
+                <h2>Current Projects</h2>
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid var(--trust-blue);">
+                    <h4 style="margin-bottom: 5px;">AI Trading V4</h4>
+                    <p style="margin: 0; font-size: 0.85rem;">Daily ROI: 1.5% - 2.5%</p>
+                    <span class="status-badge status-active">Active</span>
+                </div>
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid var(--text-light);">
+                    <h4 style="margin-bottom: 5px;">Green Energy Fund</h4>
+                    <p style="margin: 0; font-size: 0.85rem;">Daily ROI: 1.0% - 1.8%</p>
+                    <span class="status-badge" style="background: #eee; color: #777;">Full</span>
+                </div>
+                <button class="btn btn-primary">View All Projects</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Community Modal -->
+    <div id="modal-community" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('modal-community')">&times;</span>
+            <div class="modal-body">
+                <h2>Join Our Community</h2>
+                <p>Stay updated with the latest news and signals by joining our groups.</p>
+                
+                <!-- Telegram Group Link -->
+                <a href="https://t.me/+nWSpYEzExvU4NDRk" target="_blank" class="btn btn-telegram">
+                    <i class="fab fa-telegram-plane"></i> Join Telegram Group
+                </a>
+                
+                <!-- WhatsApp Group Link -->
+                <a href="https://chat.whatsapp.com/BS1hLnp6TASL5vyR2Omkq4?mode=gi_t" target="_blank" class="btn btn-whatsapp">
+                    <i class="fab fa-whatsapp"></i> Join WhatsApp Group
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recharge Modal -->
+    <div id="modal-recharge" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('modal-recharge')">&times;</span>
+            <div class="modal-body">
+                <h2 class="text-green">Recharge Account</h2>
+                <p>Select an amount to deposit.</p>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:15px;">
+                    <button class="btn" style="border:1px solid #ddd; color:#333">$50</button>
+                    <button class="btn" style="border:1px solid #ddd; color:#333">$100</button>
+                    <button class="btn" style="border:1px solid #ddd; color:#333">$200</button>
+                    <button class="btn" style="border:1px solid #ddd; color:#333">$500</button>
+                </div>
+                <button class="btn btn-primary">Proceed to Payment</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Withdraw Modal -->
+    <div id="modal-withdraw" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('modal-withdraw')">&times;</span>
+            <div class="modal-body">
+                <h2 class="text-blue">Withdraw Funds</h2>
+                <div class="form-group">
+                    <label>Amount ($)</label>
+                    <input type="number" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label>Bank/Wallet Address</label>
+                    <input type="text" placeholder="Enter details">
+                </div>
+                <button class="btn btn-primary">Submit Request</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Service Modal -->
+    <div id="modal-service" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('modal-service')">&times;</span>
+            <div class="modal-body">
+                <h2>Customer Service</h2>
+                <p>Need help? Chat with our support team directly on WhatsApp.</p>
+                <a href="https://wa.me/250782761859" target="_blank" class="btn btn-whatsapp">
+                    <i class="fab fa-whatsapp"></i> Chat on WhatsApp
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div id="modal-profile" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('modal-profile')">&times;</span>
+            <div class="modal-body">
+                <h2>User Profile</h2>
+                <p><strong>Name:</strong> <span id="profile-name">User</span></p>
+                <p><strong>Mobile:</strong> <span id="profile-phone">+250...</span></p>
+                <p><strong>Status:</strong> <span class="text-green">Active</span></p>
+                <button class="btn btn-primary" style="margin-top:15px">Edit Profile</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- UPDATED: VIP Modal -->
+    <div id="modal-vip" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('modal-vip')">&times;</span>
+            <div class="modal-body">
+                <h2 class="text-pink">VIP Privileges</h2>
+                <p style="margin-bottom: 20px;">Choose a VIP level to maximize your earnings.</p>
+
+                <div class="vip-list">
+                    <!-- VIP 1 -->
+                    <div class="vip-option">
+                        <div class="vip-header">
+                            <span class="vip-title">VIP 1</span>
+                            <span class="vip-price">10,000</span>
+                        </div>
+                        <div class="vip-details">
+                            <div class="vip-row">
+                                <span>Expiration</span>
+                                <span>180 Days</span>
+                            </div>
+                            <div class="vip-row">
+                                <span>Daily Income</span>
+                                <span>700</span>
+                            </div>
+                            <div class="vip-row" style="grid-column: span 2; margin-top: 4px; border-top: 1px dashed #eee; padding-top: 4px;">
+                                <span>Total Revenue</span>
+                                <span class="text-green">126,000</span>
+                            </div>
+                        </div>
+                        <button class="vip-action-btn">Upgrade to VIP 1</button>
+                    </div>
+
+                    <!-- VIP 2 -->
+                    <div class="vip-option">
+                        <div class="vip-header">
+                            <span class="vip-title">VIP 2</span>
+                            <span class="vip-price">15,000</span>
+                        </div>
+                        <div class="vip-details">
+                            <div class="vip-row">
+                                <span>Expiration</span>
+                                <span>180 Days</span>
+                            </div>
+                            <div class="vip-row">
+                                <span>Daily Income</span>
+                                <span>900</span>
+                            </div>
+                            <div class="vip-row" style="grid-column: span 2; margin-top: 4px; border-top: 1px dashed #eee; padding-top: 4px;">
+                                <span>Total Revenue</span>
+                                <span class="text-green">162,000</span>
+                            </div>
+                        </div>
+                        <button class="vip-action-btn">Upgrade to VIP 2</button>
+                    </div>
+
+                    <!-- VIP 3 -->
+                    <div class="vip-option">
+                        <div class="vip-header">
+                            <span class="vip-title">VIP 3</span>
+                            <span class="vip-price">25,000</span>
+                        </div>
+                        <div class="vip-details">
+                            <div class="vip-row">
+                                <span>Expiration</span>
+                                <span>90 Days</span>
+                            </div>
+                            <div class="vip-row">
+                                <span>Daily Income</span>
+                                <span>1,500</span>
+                            </div>
+                            <div class="vip-row" style="grid-column: span 2; margin-top: 4px; border-top: 1px dashed #eee; padding-top: 4px;">
+                                <span>Total Revenue</span>
+                                <span class="text-green">135,000</span>
+                            </div>
+                        </div>
+                        <button class="vip-action-btn">Upgrade to VIP 3</button>
+                    </div>
+
+                    <!-- VIP 4 -->
+                    <div class="vip-option">
+                        <div class="vip-header">
+                            <span class="vip-title">VIP 4</span>
+                            <span class="vip-price">35,000</span>
+                        </div>
+                        <div class="vip-details">
+                            <div class="vip-row">
+                                <span>Expiration</span>
+                                <span>120 Days</span>
+                            </div>
+                            <div class="vip-row">
+                                <span>Daily Income</span>
+                                <span>1,700</span>
+                            </div>
+                            <div class="vip-row" style="grid-column: span 2; margin-top: 4px; border-top: 1px dashed #eee; padding-top: 4px;">
+                                <span>Total Revenue</span>
+                                <span class="text-green">204,000</span>
+                            </div>
+                        </div>
+                        <button class="vip-action-btn">Upgrade to VIP 4</button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- About Us Modal -->
+    <div id="modal-about" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('modal-about')">&times;</span>
+            <div class="modal-body">
+                <h2>About Us</h2>
+                <p>We are a leading financial technology platform dedicated to providing seamless investment and earning opportunities for our users globally.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT LOGIC ================= -->
+    <script>
+        // DOM Elements
+        const authSection = document.getElementById('auth-section');
+        const dashboardSection = document.getElementById('dashboard-section');
+        const loginCard = document.getElementById('login-card');
+        const registerCard = document.getElementById('register-card');
+        const forgotCard = document.getElementById('forgot-card');
+
+        // Check Login State on Load
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (user) {
+                showDashboard(user);
+            } else {
+                showAuth();
+            }
+        });
+
+        // --- Authentication Logic ---
+
+        // Toggle between Login, Register, Forgot Password
+        function toggleAuth(view) {
+            loginCard.classList.add('hidden');
+            registerCard.classList.add('hidden');
+            forgotCard.classList.add('hidden');
+
+            if (view === 'login') loginCard.classList.remove('hidden');
+            if (view === 'register') registerCard.classList.remove('hidden');
+            if (view === 'forgot') forgotCard.classList.remove('hidden');
+        }
+
+        function showForgotPassword() {
+            toggleAuth('forgot');
+        }
+
+        // Handle Register
+        document.getElementById('register-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value;
+            const phone = document.getElementById('reg-phone').value;
+            const password = document.getElementById('reg-password').value;
+
+            // Validation: Phone must start with +250
+            if(!phone.startsWith('+250')) {
+                showToast('Phone number must start with +250', 'error');
+                return;
+            }
+
+            // Simple validation simulation
+            if(password.length < 6) {
+                showToast('Password must be at least 6 characters', 'error');
+                return;
+            }
+
+            const user = { name, phone };
+            localStorage.setItem('user', JSON.stringify(user));
+            showToast('Registration successful! Logging in...', 'success');
+            
+            setTimeout(() => {
+                showDashboard(user);
+            }, 1000);
+        });
+
+        // Handle Login
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const phone = document.getElementById('login-phone').value;
+            // Simulation: Accept any phone format starting with +
+            if(phone.startsWith('+')) {
+                const user = { name: "Demo User", phone: phone };
+                localStorage.setItem('user', JSON.stringify(user));
+                showToast('Login successful!', 'success');
+                setTimeout(() => {
+                    showDashboard(user);
+                }, 800);
+            } else {
+                showToast('Please enter a valid phone number', 'error');
+            }
+        });
+
+        // Handle Forgot Password
+        document.getElementById('forgot-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            showToast('Reset link sent to your mobile (Demo)', 'success');
+            setTimeout(() => {
+                toggleAuth('login');
+            }, 1500);
+        });
+
+        // Handle Logout
+        function handleLogout() {
+            localStorage.removeItem('user');
+            showToast('Logged out successfully', 'success');
+            setTimeout(() => {
+                showAuth();
+            }, 500);
+        }
+
+        // --- Navigation Logic ---
+
+        function showDashboard(user) {
+            authSection.classList.add('hidden');
+            dashboardSection.classList.remove('hidden');
+            
+            // Update UI with user data
+            document.getElementById('display-name').textContent = `Hello, ${user.name.split(' ')[0]}`;
+            document.getElementById('profile-name').textContent = user.name;
+            // Updated to display phone instead of email
+            const phoneDisplay = user.phone ? user.phone : '+250...';
+            document.getElementById('profile-phone').textContent = phoneDisplay;
+        }
+
+        function showAuth() {
+            dashboardSection.classList.add('hidden');
+            authSection.classList.remove('hidden');
+            toggleAuth('login');
+            // Reset forms
+            document.getElementById('login-form').reset();
+            document.getElementById('register-form').reset();
+        }
+
+        // --- Modal Logic ---
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('open');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('open');
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal-overlay')) {
+                event.target.classList.remove('open');
+            }
+        }
+
+        // --- Utility: Toast Notification ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            let icon = type === 'success' ? '<i class="fas fa-check-circle text-green"></i>' : '<i class="fas fa-exclamation-circle text-pink"></i>';
+            
+            toast.innerHTML = `${icon} <span>${message}</span>`;
+            
+            container.appendChild(toast);
+
+            // Remove after 3 seconds
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                toast.style.transition = '0.3s ease-out';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+    </script>
+</body>
+</html>
